@@ -228,14 +228,14 @@ ${doctorResponse || "-"}`;
                 {!recording ? (
                   <button
                     onClick={startRecording}
-                    className="bg-green-600 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-green-700 w-full sm:w-auto justify-center"
+                    className="cursor-pointer bg-green-600 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-green-700 w-full sm:w-auto justify-center"
                   >
                     <Mic size={18} /> Record
                   </button>
                 ) : (
                   <button
                     onClick={stopRecording}
-                    className="bg-red-600 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-red-700 w-full sm:w-auto justify-center"
+                    className="cursor-pointer bg-red-600 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-red-700 w-full sm:w-auto justify-center"
                   >
                     <Square size={18} /> Stop
                   </button>
@@ -261,7 +261,7 @@ ${doctorResponse || "-"}`;
                 type="file"
                 accept="image/*"
                 onChange={(e) => setImageFile(e.target.files[0])}
-                className="w-full p-2 rounded-lg bg-gray-700 border border-gray-600 text-sm"
+                className="w-full p-2 rounded-lg cursor-pointer bg-gray-700 border border-gray-600 text-sm"
               />
               {imageFile && (
                 <div className="mt-3 flex justify-center">
@@ -310,7 +310,7 @@ ${doctorResponse || "-"}`;
               <label className="block mb-2 text-sm font-medium">
                 Doctor's Response
               </label>
-              <div className="bg-gray-700 rounded-xl p-4 border border-gray-600 text-sm leading-relaxed">
+              <div className="bg-gray-700 rounded-xl p-4 border border-gray-600 text-sm leading-relaxed mouse-pointer">
                 {doctorResponse ||
                   "The doctor's response will appear here after analysis."}
               </div>
@@ -323,7 +323,7 @@ ${doctorResponse || "-"}`;
               <div className="mt-4">
                 <button
                   onClick={handleDownloadReport}
-                  className="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg font-semibold text-sm"
+                  className="bg-purple-600 cursor-pointer hover:bg-purple-700 px-4 py-2 rounded-lg font-semibold text-sm mouse-pointer"
                 >
                   Download Report
                 </button>
@@ -337,13 +337,13 @@ ${doctorResponse || "-"}`;
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold w-full sm:w-auto"
+            className="bg-blue-600 cursor-pointer hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold w-full sm:w-auto"
           >
             {loading ? "Processing..." : "Submit"}
           </button>
           <button
             onClick={handleClear}
-            className="bg-gray-600 hover:bg-gray-700 px-6 py-3 rounded-lg font-semibold flex items-center gap-2 w-full sm:w-auto justify-center"
+            className="bg-gray-600 cursor-pointer hover:bg-gray-700 px-6 py-3 rounded-lg font-semibold flex items-center gap-2 w-full sm:w-auto justify-center"
           >
             <Trash2 size={18} /> Clear
           </button>

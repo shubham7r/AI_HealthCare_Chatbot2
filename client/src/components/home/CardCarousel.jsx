@@ -43,8 +43,10 @@ const CardCarousel = ({ cards }) => {
               <p className="text-gray-600 text-sm">{card.description}</p>
             </div>
           </SwiperSlide>
+
         ))}
       </Swiper>
+
     </div>
   );
 };
