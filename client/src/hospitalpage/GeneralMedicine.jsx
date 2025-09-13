@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Mic, Square, Trash2, Stethoscope } from "lucide-react";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 
 export default function GeneralMedicine() {
+  const audioRef = useRef(null); // <-- added
   const [audioFile, setAudioFile] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [speechText, setSpeechText] = useState("");
@@ -114,6 +115,16 @@ export default function GeneralMedicine() {
       if (res.ok) {
         setSpeechText(data.speechText || "");
         setDoctorResponse(data.response || "No response");
+
+        // Auto-play returned audio if exists
+        if (data.audio_url && audioRef.current) {
+          audioRef.current.src = data.audio_url;
+          try {
+            await audioRef.current.play();
+          } catch (e) {
+            console.warn("Autoplay blocked or failed:", e);
+          }
+        }
       } else {
         setDoctorResponse(data.error || `Server error (${res.status})`);
       }
@@ -303,6 +314,12 @@ ${doctorResponse || "-"}`;
                 {doctorResponse ||
                   "The doctor's response will appear here after analysis."}
               </div>
+
+              {/* Audio player for TTS */}
+              <audio ref={audioRef} controls className="mt-3 w-full">
+                Your browser does not support audio playback.
+              </audio>
+
               <div className="mt-4">
                 <button
                   onClick={handleDownloadReport}
