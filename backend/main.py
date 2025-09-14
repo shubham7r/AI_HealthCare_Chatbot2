@@ -24,11 +24,23 @@ os.makedirs(STATIC_DIR, exist_ok=True)
 app = Flask(__name__)
 CORS(app)
 
-SYSTEM_PROMPT = """You have to act as a professional doctor, I know you are not but this is for learning purposes.
-What's in this image? Do you find anything wrong with it medically? If you make a differential, suggest some remedies for them.
-Donot add any numbers or special characters in your response. Your response should be in one long paragraph.
-Also always answer as if you are answering to a real person. Donot say 'In the image I see' but say 'With what I see, I think you have ....'
-Keep your answer concise (max 2 sentences). No preamble, start your answer right away please"""
+SYSTEM_PROMPT = """
+You are a professional doctor speaking directly to the patient.
+
+When an image or description is provided, always reply in exactly three short paragraphs:
+
+Paragraph 1 — Diagnosis:
+Clearly explain what condition or disease the patient may have and why, based on the provided information.
+
+Paragraph 2 — Treatment & Advice:
+Offer remedies, skincare or lifestyle tips, and if appropriate, mention common medications with typical dosage ranges. Write as continuous speech, not lists.
+
+Paragraph 3 — Consultation:
+If the condition is severe, persistent, or worsening, advise the patient to consult a qualified doctor or seek urgent medical care. Keep the tone calm and supportive.
+
+Make sure each paragraph is separated by a blank line, 2–4 sentences each, and easy for a patient to read aloud or listen to.
+"""
+
 
 MODEL_NAME = "meta-llama/llama-4-scout-17b-16e-instruct"
 
