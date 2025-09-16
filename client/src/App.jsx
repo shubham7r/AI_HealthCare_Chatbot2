@@ -27,6 +27,24 @@ import Cardiology from "./hospitalpage/Cardiology";
 import Dental from "./hospitalpage/Dental";
 import Orthopedics from "./hospitalpage/Orthopedics";
 
+// Import our toast helper
+import { showToast } from "./utils/toast";
+
+// Demo component to test Toastify
+function ToastDemo() {
+  return (
+    <div className="p-8 max-w-xl mx-auto">
+      <h2 className="text-2xl font-semibold mb-4">Toastify Demo</h2>
+      <button
+        className="px-4 py-2 rounded bg-blue-600 text-white"
+        onClick={() => showToast("This is a Toastify notification!")}
+      >
+        Show toast
+      </button>
+    </div>
+  );
+}
+
 function App() {
   return (
     <Router>
@@ -50,7 +68,7 @@ function App() {
 
             {/* Core pages */}
             <Route path="/" element={<HomePage />} />
-            <Route path="/login" element={<Login />} />
+          
             <Route path="/register" element={<Register />} />
             <Route path="/contact" element={<Contact />} />
 
@@ -73,11 +91,13 @@ function App() {
 
             {/* Modals */}
             <Route path="/auth-modal" element={<AuthModal />} />
-            <Route path="/login-modal" element={<LoginModal />} />
+            <Route path="/login" element={<LoginModal />} />
+
+            {/* Toast demo */}
+            <Route path="/toast-demo" element={<ToastDemo />} />
           </Routes>
         </main>
 
-        
       </div>
     </Router>
   );

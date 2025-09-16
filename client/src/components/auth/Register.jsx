@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { toast } from "react-toastify"; // ✅ Import toast
 
 const Register = () => {
   const [loading, setLoading] = useState(false);
@@ -30,10 +31,13 @@ const Register = () => {
           withCredentials: true, // ✅ Important for cookies/JWT
         }
       );
-      alert(res.data.message);
+
+      // ✅ Show success toast
+      toast.success(res.data.message || "Registration successful!");
       navigate("/login");
     } catch (error) {
-      alert(error.response?.data?.error || "Something went wrong");
+      // ✅ Show error toast
+      toast.error(error.response?.data?.error || "Something went wrong");
     } finally {
       setLoading(false);
     }

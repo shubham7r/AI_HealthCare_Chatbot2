@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 const Login = ({ onClose }) => {
   const [loading, setLoading] = useState(false);
@@ -18,11 +19,11 @@ const Login = ({ onClose }) => {
       await axios.post("http://localhost:4001/api/user/login", formData, {
         withCredentials: true,
       });
-      alert("Login Successful");
+     toast.success("Login successful!");
       navigate("/dashboards");
       if (onClose) onClose();
     } catch (error) {
-      alert(error.response?.data?.errors || "Invalid Credentials");
+      toast.error(error.response?.data?.errors || "Invalid Credentials");
     } finally {
       setLoading(false);
     }
