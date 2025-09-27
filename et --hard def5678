@@ -1,0 +1,34 @@
+[33md26b1f9[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m, [m[1;32mSatyam[m[33m)[m HEAD@{0}: reset: moving to HEAD~1
+[33m35cdf10[m HEAD@{1}: commit: Change Dashborad
+[33md26b1f9[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m, [m[1;32mSatyam[m[33m)[m HEAD@{2}: commit: adding toastify
+[33m3bdc8a1[m HEAD@{3}: commit: add tostify
+[33m54b518f[m[33m ([m[1;31morigin/master[m[33m)[m HEAD@{4}: commit: promt change
+[33m97a312f[m HEAD@{5}: commit: add curser pointer
+[33mabedf5a[m HEAD@{6}: commit: adding doctors respons voice
+[33m4b54eec[m HEAD@{7}: commit: update the folder structer
+[33m0904957[m HEAD@{8}: checkout: moving from master to master
+[33m0904957[m HEAD@{9}: commit: adding a file
+[33m7139398[m HEAD@{10}: commit: Describe the changes you made
+[33m0d790f0[m HEAD@{11}: checkout: moving from master to master
+[33m0d790f0[m HEAD@{12}: commit: Describe the changes you made
+[33m5e18243[m[33m ([m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m)[m HEAD@{13}: checkout: moving from master to master
+[33m5e18243[m[33m ([m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m)[m HEAD@{14}: checkout: moving from master to master
+[33m5e18243[m[33m ([m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m)[m HEAD@{15}: checkout: moving from main to master
+[33m5e18243[m[33m ([m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m)[m HEAD@{16}: checkout: moving from main to main
+[33m5e18243[m[33m ([m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m)[m HEAD@{17}: commit: adding downlod report
+[33m60daee4[m HEAD@{18}: commit: add .env file
+[33m963f935[m HEAD@{19}: commit: add
+[33mf05a0a2[m HEAD@{20}: commit: all
+[33md67be8f[m HEAD@{21}: commit: added env file to gitignore
+[33me7ed715[m HEAD@{22}: commit: all
+[33m0d90908[m HEAD@{23}: commit: Add .gitignore and stop tracking .env
+[33m392882c[m HEAD@{24}: commit: Stop tracking .env file
+[33m116f991[m HEAD@{25}: commit: Ignore .env file
+[33m5affd0e[m HEAD@{26}: commit: Removed API key from commit
+[33m905695f[m HEAD@{27}: reset: moving to HEAD~1
+[33mc36ca90[m HEAD@{28}: commit: Ignore env file
+[33m905695f[m HEAD@{29}: commit: Add .env file with GROQ_API_KEY
+[33m8bbc72d[m HEAD@{30}: commit: Add Python/Flask .gitignore
+[33mbd92f98[m HEAD@{31}: commit: updates Doctors response
+[33me58f404[m HEAD@{32}: commit: 2nd
+[33m78a09f0[m HEAD@{33}: commit (initial): 1st commit

@@ -1,393 +1,303 @@
-import React, { useState, useRef } from "react";
-import { Mic, Square, Trash2, Stethoscope } from "lucide-react";
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
+// MedicalStoresPage.jsx
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  useMap,
+  Circle,
+} from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 
-export default function GeneralMedicine() {
-  const audioRef = useRef(null); // <-- added
-  const [audioFile, setAudioFile] = useState(null);
-  const [imageFile, setImageFile] = useState(null);
-  const [speechText, setSpeechText] = useState("");
-  const [textInput, setTextInput] = useState("");
-  const [doctorResponse, setDoctorResponse] = useState("");
-  const [recording, setRecording] = useState(false);
-  const [mediaRecorder, setMediaRecorder] = useState(null);
-  const [recordedAudio, setRecordedAudio] = useState(null);
-  const [loading, setLoading] = useState(false);
+/* Fix Leaflet marker icon paths */
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
 
-  // Resolve API base
-  const getApiBase = () => {
-    const fallback = "http://localhost:8080";
-    try {
-      if (
-        typeof import.meta !== "undefined" &&
-        import.meta.env &&
-        import.meta.env.VITE_API_URL
-      ) {
-        return import.meta.env.VITE_API_URL;
-      }
-    } catch {}
-    try {
-      if (
-        typeof process !== "undefined" &&
-        process.env &&
-        process.env.REACT_APP_API_URL
-      ) {
-        return process.env.REACT_APP_API_URL;
-      }
-    } catch {}
-    try {
-      if (typeof window !== "undefined" && window.__API_BASE__) {
-        return window.__API_BASE__;
-      }
-    } catch {}
-    return fallback;
-  };
-
-  const API_BASE = getApiBase();
-
-  const toBase64 = (file) =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result || "";
-        const base64 = result.includes(",") ? result.split(",")[1] : result;
-        resolve(base64);
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      const chunks = [];
-      recorder.ondataavailable = (e) => chunks.push(e.data);
-      recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: "audio/mp3" });
-        setRecordedAudio(blob);
-        setAudioFile(
-          new File([blob], "recorded_voice.mp3", { type: "audio/mp3" })
-        );
-      };
-      recorder.start();
-      setMediaRecorder(recorder);
-      setRecording(true);
-    } catch (err) {
-      console.error("Mic access error:", err);
-      alert("Microphone access denied!");
+// Smooth fly-to helper
+function FlyTo({ position }) {
+  const map = useMap();
+  useEffect(() => {
+    if (position) {
+      map.flyTo(position, 15, { duration: 0.7 });
     }
-  };
+  }, [position, map]);
+  return null;
+}
 
-  const stopRecording = () => {
-    if (mediaRecorder) {
-      mediaRecorder.stop();
-      setRecording(false);
-    }
-  };
+// haversine distance in km
+function haversineDistance([lat1, lon1], [lat2, lon2]) {
+  const toRad = (v) => (v * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
-  const handleSubmit = async () => {
-    if (!textInput && !audioFile && !imageFile) {
-      alert("Please provide some input (text, image or audio).");
-      return;
-    }
+export default function MedicalStoresPage() {
+  // Example dataset (replace with API later)
+  const initialStores = useMemo(
+    () => [
+      {
+        id: 1,
+        name: "CarePlus Pharmacy",
+        address: "12 MG Road, Central City",
+        phone: "+91 98765 43210",
+        coords: [28.6139, 77.209],
+        hours: "8:00 AM - 10:00 PM",
+        services: ["Medicines", "OTC", "Home Delivery"],
+      },
+      {
+        id: 2,
+        name: "HealthMart Medical Store",
+        address: "45 Elm Street, Westside",
+        phone: "+91 91234 56789",
+        coords: [28.6216, 77.2083],
+        hours: "9:00 AM - 9:00 PM",
+        services: ["Medicines", "Diagnostics Kit"],
+      },
+      {
+        id: 3,
+        name: "MediCare Pharmacy",
+        address: "1 Lakeview Ave, North Park",
+        phone: "+91 90000 11111",
+        coords: [28.607, 77.22],
+        hours: "24 hours",
+        services: ["Medicines", "Emergency Supplies"],
+      },
+      {
+        id: 4,
+        name: "Family Pharmacy",
+        address: "91 High St, Old Town",
+        phone: "+91 80000 22222",
+        coords: [28.6155, 77.2],
+        hours: "7:30 AM - 11:00 PM",
+        services: ["Medicines", "Home Delivery", "Vaccines"],
+      },
+    ],
+    []
+  );
 
-    setLoading(true);
-    setDoctorResponse("");
-    setSpeechText("");
+  const [stores] = useState(initialStores);
+  const [query, setQuery] = useState("");
+  const [selectedStoreId, setSelectedStoreId] = useState(null);
+  const [center, setCenter] = useState([28.6139, 77.209]); // default center (Delhi)
+  const [zoom, setZoom] = useState(13);
+  const [userLocation, setUserLocation] = useState(null);
+  const mapRef = useRef(null);
 
-    try {
-      const formData = new FormData();
-      if (audioFile) formData.append("file", audioFile);
-      if (imageFile) {
-        const base64 = await toBase64(imageFile);
-        formData.append("image_base64", base64);
-      }
-      if (textInput) formData.append("query", textInput);
-
-      const res = await fetch(`${API_BASE}/api/diagnose`, {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (res.ok) {
-        setSpeechText(data.speechText || "");
-        setDoctorResponse(data.response || "No response");
-
-        // Auto-play returned audio if exists
-        if (data.audio_url && audioRef.current) {
-          audioRef.current.src = data.audio_url;
-          try {
-            await audioRef.current.play();
-          } catch (e) {
-            console.warn("Autoplay blocked or failed:", e);
-          }
-        }
-      } else {
-        setDoctorResponse(data.error || `Server error (${res.status})`);
-      }
-    } catch (err) {
-      console.error("Network/client error:", err);
-      setDoctorResponse("⚠️ Failed to reach server.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleClear = () => {
-    setAudioFile(null);
-    setImageFile(null);
-    setSpeechText("");
-    setTextInput("");
-    setDoctorResponse("");
-    setRecordedAudio(null);
-  };
-
-  const handleDownloadReport = async () => {
-    try {
-      const reportElement = document.getElementById("report-content");
-      if (!reportElement) return alert("No report content found");
-
-      if (imageFile) {
-        try {
-          const imgEl = reportElement.querySelector("img.report-image");
-          if (imgEl) {
-            const base64 = await toBase64(imageFile);
-            const mime = imageFile.type || "image/png";
-            imgEl.src = `data:${mime};base64,${base64}`;
-          }
-        } catch (e) {
-          console.warn("Could not attach image preview for PDF:", e);
-        }
-      }
-
-      const canvas = await html2canvas(reportElement, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-      });
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF("p", "mm", "a4");
-
-      const imgProps = pdf.getImageProperties(imgData);
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-      pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
-      pdf.save(
-        `AI_Report_${new Date().toISOString().replace(/[:.]/g, "-")}.pdf`
+  // try to get user location
+  useEffect(() => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const coords = [pos.coords.latitude, pos.coords.longitude];
+          setUserLocation(coords);
+          setCenter(coords);
+          setZoom(14);
+        },
+        (err) => console.warn("Geolocation unavailable:", err.message),
+        { timeout: 7000 }
       );
-    } catch (error) {
-      console.error("PDF generation failed", error);
-      const textReport = `Report - ${new Date().toLocaleString()}
-
-Symptoms:
-${textInput || "-"}
-
-Speech Transcription:
-${speechText || "-"}
-
-Doctor Response:
-${doctorResponse || "-"}`;
-      const blob = new Blob([textReport], { type: "text/plain" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `AI_Healthcare_Report_${Date.now()}.txt`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
     }
+  }, []);
+
+  // filter + sort
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return stores
+      .map((s) => ({
+        ...s,
+        distanceKm: userLocation
+          ? haversineDistance(userLocation, s.coords)
+          : null,
+      }))
+      .filter(
+        (s) =>
+          !q ||
+          s.name.toLowerCase().includes(q) ||
+          s.address.toLowerCase().includes(q) ||
+          (s.services || []).some((svc) => svc.toLowerCase().includes(q))
+      )
+      .sort((a, b) => {
+        if (userLocation) {
+          return (a.distanceKm ?? 999) - (b.distanceKm ?? 999);
+        }
+        return a.name.localeCompare(b.name);
+      });
+  }, [stores, query, userLocation]);
+
+  const selectedStore = stores.find((s) => s.id === selectedStoreId);
+
+  const handleSelectStore = (store) => {
+    setSelectedStoreId(store.id);
+    setCenter(store.coords);
+    setZoom(15);
   };
+
+  const getDirectionsLink = (coords) =>
+    `https://www.google.com/maps/dir/?api=1&destination=${coords[0]},${coords[1]}`;
 
   return (
-    <div className="bg-gray-900 text-white min-h-screen flex flex-col">
-      <header className="bg-gray-800 p-5 text-center shadow-lg">
-        <h1 className="text-3xl font-bold text-sky-400 flex justify-center items-center gap-2">
-          <Stethoscope size={30} /> AI Healthcare Chatbot
-        </h1>
-      </header>
+    <div className="min-h-screen bg-slate-900 text-white p-6">
+      <div className="max-w-7xl mx-auto grid gap-6 md:grid-cols-3">
+        {/* Left column: Search + List */}
+        <div className="md:col-span-1 bg-slate-800 rounded-xl p-4 shadow-lg">
+          <h2 className="text-2xl font-semibold mb-3">Medical Stores</h2>
 
-      <main className="flex-grow p-6">
-        <div className="grid gap-6 md:grid-cols-2 max-w-7xl mx-auto">
-          {/* Patient Inputs */}
-          <section className="bg-gray-800 rounded-2xl p-6 shadow-lg">
-            <h2 className="text-xl font-semibold mb-5 border-b border-gray-700 pb-2">
-              Patient Inputs
-            </h2>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search name, address, service..."
+            className="w-full p-2 rounded-md bg-slate-700 text-white outline-none text-sm mb-3"
+          />
 
-            {/* Audio */}
-            <div className="mb-6">
-              <label className="block mb-2 text-sm font-medium">
-                Audio Input
-              </label>
-              <div className="flex flex-col sm:flex-row gap-3">
-                {!recording ? (
-                  <button
-                    onClick={startRecording}
-                    className="cursor-pointer bg-green-600 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-green-700 w-full sm:w-auto justify-center"
-                  >
-                    <Mic size={18} /> Record
-                  </button>
-                ) : (
-                  <button
-                    onClick={stopRecording}
-                    className="cursor-pointer bg-red-600 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-red-700 w-full sm:w-auto justify-center"
-                  >
-                    <Square size={18} /> Stop
-                  </button>
-                )}
-              </div>
-              {recordedAudio && (
-                <audio controls className="mt-3 w-full">
-                  <source
-                    src={URL.createObjectURL(recordedAudio)}
-                    type="audio/mp3"
-                  />
-                  Your browser does not support the audio element.
-                </audio>
-              )}
-            </div>
-
-            {/* Image */}
-            <div className="mb-6">
-              <label className="block mb-2 text-sm font-medium">
-                Upload Image
-              </label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => setImageFile(e.target.files[0])}
-                className="w-full p-2 rounded-lg cursor-pointer bg-gray-700 border border-gray-600 text-sm"
-              />
-              {imageFile && (
-                <div className="mt-3 flex justify-center">
-                  <img
-                    src={URL.createObjectURL(imageFile)}
-                    alt="Preview"
-                    className="w-40 h-40 object-cover rounded-xl shadow-md"
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Symptoms */}
-            <div>
-              <label className="block mb-2 text-sm font-medium">
-                Describe Symptoms
-              </label>
-              <textarea
-                value={textInput}
-                onChange={(e) => setTextInput(e.target.value)}
-                placeholder="Type your symptoms here..."
-                className="w-full h-28 p-3 rounded-xl bg-gray-700 border border-gray-600 resize-none text-sm"
-              />
-            </div>
-          </section>
-
-          {/* Diagnosis */}
-          <section className="bg-gray-800 rounded-2xl p-6 shadow-lg">
-            <h2 className="text-xl font-semibold mb-5 border-b border-gray-700 pb-2">
-              AI Diagnosis
-            </h2>
-
-            <div className="mb-5">
-              <label className="block mb-2 text-sm font-medium">
-                Speech to Text
-              </label>
-              <textarea
-                value={speechText}
-                readOnly
-                placeholder="Speech transcription will appear here..."
-                className="w-full h-20 p-3 rounded-xl bg-gray-700 border border-gray-600 resize-none text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="block mb-2 text-sm font-medium">
-                Doctor's Response
-              </label>
-              <div className="bg-gray-700 rounded-xl p-4 border border-gray-600 text-sm leading-relaxed mouse-pointer">
-                {doctorResponse ||
-                  "The doctor's response will appear here after analysis."}
-              </div>
-
-              {/* Audio player for TTS */}
-              <audio ref={audioRef} controls className="mt-3 w-full">
-                Your browser does not support audio playback.
-              </audio>
-
-              <div className="mt-4">
-                <button
-                  onClick={handleDownloadReport}
-                  className="bg-purple-600 cursor-pointer hover:bg-purple-700 px-4 py-2 rounded-lg font-semibold text-sm mouse-pointer"
+          <div className="overflow-y-auto max-h-[65vh] pr-2">
+            {filtered.length === 0 && (
+              <p className="text-sm text-slate-300">No stores match.</p>
+            )}
+            <ul className="space-y-3">
+              {filtered.map((s) => (
+                <li
+                  key={s.id}
+                  onClick={() => handleSelectStore(s)}
+                  className={`p-3 rounded-lg cursor-pointer transition border ${
+                    s.id === selectedStoreId
+                      ? "bg-indigo-600 border-indigo-400 shadow-lg"
+                      : "bg-slate-700 border-slate-600 hover:shadow-md"
+                  }`}
                 >
-                  Download Report
-                </button>
-              </div>
-            </div>
-          </section>
+                  <h3 className="font-semibold">{s.name}</h3>
+                  <p className="text-sm text-slate-300">{s.address}</p>
+                  <p className="text-xs text-slate-300 mt-1">
+                    {s.hours} • {s.services.join(", ")}
+                  </p>
+                  {s.distanceKm != null && (
+                    <p className="text-xs text-slate-200 mt-1">
+                      {s.distanceKm.toFixed(1)} km away
+                    </p>
+                  )}
+                  <a
+                    href={getDirectionsLink(s.coords)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block mt-1 text-xs text-indigo-100 underline"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    Directions
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        {/* Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 mt-8 justify-center">
-          <button
-            onClick={handleSubmit}
-            disabled={loading}
-            className="bg-blue-600 cursor-pointer hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold w-full sm:w-auto"
+        {/* Right column: Map */}
+        <div className="md:col-span-2 bg-slate-800 rounded-xl shadow-lg overflow-hidden">
+          <MapContainer
+            center={center}
+            zoom={zoom}
+            style={{ height: "75vh", width: "100%" }}
+            whenCreated={(map) => (mapRef.current = map)}
           >
-            {loading ? "Processing..." : "Submit"}
-          </button>
-          <button
-            onClick={handleClear}
-            className="bg-gray-600 cursor-pointer hover:bg-gray-700 px-6 py-3 rounded-lg font-semibold flex items-center gap-2 w-full sm:w-auto justify-center"
-          >
-            <Trash2 size={18} /> Clear
-          </button>
-        </div>
-
-        {/* Hidden report for PDF */}
-        <div
-          id="report-content"
-          style={{
-            position: "absolute",
-            left: -10000,
-            top: 0,
-            width: 794,
-            background: "#fff",
-            color: "#000",
-            padding: 20,
-          }}
-        >
-          <h2>AI Healthcare Report</h2>
-          <p>
-            <strong>Date:</strong> {new Date().toLocaleString()}
-          </p>
-          <p>
-            <strong>Symptoms:</strong> {textInput}
-          </p>
-          <p>
-            <strong>Speech Text:</strong> {speechText}
-          </p>
-          <p>
-            <strong>Doctor's Response:</strong> {doctorResponse}
-          </p>
-          {imageFile && (
-            <img
-              className="report-image"
-              alt="Uploaded"
-              style={{ maxWidth: "100%", marginTop: 8 }}
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a>'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-          )}
-        </div>
-      </main>
 
-      <footer className="bg-gray-800 text-gray-400 text-center py-4">
-        © {new Date().getFullYear()} AI Healthcare Chatbot. All Rights Reserved.
-      </footer>
+            {/* User location marker */}
+            {userLocation && (
+              <>
+                <Marker position={userLocation}>
+                  <Popup>You are here</Popup>
+                </Marker>
+                <Circle
+                  center={userLocation}
+                  radius={500}
+                  pathOptions={{ color: "cyan", opacity: 0.4 }}
+                />
+              </>
+            )}
+
+            {/* Store markers */}
+            {stores.map((s) => (
+              <Marker
+                key={s.id}
+                position={s.coords}
+                eventHandlers={{ click: () => handleSelectStore(s) }}
+              >
+                <Popup>
+                  <strong>{s.name}</strong>
+                  <br />
+                  {s.address}
+                  <br />
+                  {s.hours}
+                  <br />
+                  <a
+                    href={getDirectionsLink(s.coords)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Directions
+                  </a>
+                </Popup>
+              </Marker>
+            ))}
+
+            {selectedStore && <FlyTo position={selectedStore.coords} />}
+          </MapContainer>
+
+          {/* Footer panel */}
+          <div className="p-3 border-t border-slate-700 bg-slate-900">
+            {selectedStore ? (
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-medium">{selectedStore.name}</div>
+                  <div className="text-sm text-slate-300">
+                    {selectedStore.address}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={`tel:${selectedStore.phone}`}
+                    className="px-3 py-1 bg-slate-700 rounded text-sm"
+                  >
+                    Call
+                  </a>
+                  <a
+                    href={getDirectionsLink(selectedStore.coords)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-1 bg-indigo-600 rounded text-sm"
+                  >
+                    Directions
+                  </a>
+                  <button
+                    onClick={() => setSelectedStoreId(null)}
+                    className="px-3 py-1 bg-slate-600 rounded text-sm"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="text-slate-400 text-sm">
+                Select a store from the list or click a marker to view details.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
