@@ -13,8 +13,7 @@ import Aboutus from "./components/about/Aboutus";
 import CardSection from "./components/about/CardSection";
 import Team from "./components/about/Team";
 import DashboardsPage from "./components/dashboards/DashboardsPage";
-import Sidebars from "./components/dashboards/Sidebars";
-import Promt from "./components/dashboards/Promt";
+
 import AuthModal from "./components/AuthModal";
 import GeneralMedicine from "./hospitalpage/GeneralMedicine";
 import Ayurveda from "./hospitalpage/Ayurveda";
@@ -86,8 +85,6 @@ function App() {
 
             {/* Dashboards */}
             <Route path="/dashboards" element={<DashboardsPage />} />
-            <Route path="/sidebars" element={<Sidebars />} />
-            <Route path="/promt" element={<Promt />} />
 
             {/* Modals */}
             <Route path="/auth-modal" element={<AuthModal />} />
