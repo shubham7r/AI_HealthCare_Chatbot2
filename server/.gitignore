@@ -1,1 +1,3 @@
 server/.env
+# Ignore environment files
+*.env
