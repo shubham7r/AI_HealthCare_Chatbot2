@@ -4,14 +4,12 @@ import CardGrid from "./CardGrid";
 import HeroSection from "./HeroSection";
 import Footer from "../Footer";
 
-
 function HomePage() {
   return (
     <div className="m-0 p-0">
       {/* Hero Section */}
       <div>
         <HeroSection />
-        
       </div>
       {/* Table of Contents Section */}
       <div>

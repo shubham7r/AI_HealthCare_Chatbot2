@@ -1,69 +1,80 @@
 import React from "react";
 
-const values = [
+const features = [
   {
-    title: "#LikeAFriend",
-    image: "https://exotel.com/wp-content/uploads/2025/07/Artboard-1.png",
+    title: "Instant Symptom Analysis",
+    image: "https://img.icons8.com/color/96/stethoscope.png",
     description:
-      "We treat our customers like we’d treat a friend with honesty, care, and a deep sense of responsibility. At Exotel, being customer-focused isn’t a function, it’s a mindset. We stay close to their problems, move fast to solve them, and go the extra mile to build long-term trust not just transactions.",
+      "Get real-time insights on symptoms using AI-powered analysis, helping patients understand their health conditions instantly.",
   },
   {
-    title: "#StayTrue",
-    image: "https://exotel.com/wp-content/uploads/2025/07/StayTrue.png",
+    title: "24/7 Patient Assistance",
+    image: "https://img.icons8.com/color/96/clock.png",
     description:
-      "We do the right thing, even when no one is watching. Integrity at Exotel means being honest with ourselves, with each other, and with our customers. We speak the truth, own our actions, and make decisions rooted in fairness and transparency, always upholding the trust people place in us.",
+      "Our AI chatbot provides round-the-clock assistance, answering queries and guiding patients whenever they need support.",
   },
   {
-    title: "#It’sATeamSport",
-    image: "https://exotel.com/wp-content/uploads/2025/07/ItsATeamSport.png",
+    title: "Personalized Health Guidance",
+    image: "https://img.icons8.com/color/96/heart-health.png",
     description:
-      "We win together or not at all. Every success at Exotel is a team sport built on cross-functional trust, shared goals, and seamless handshakes. We collaborate proactively, communicate openly, and work through disagreements with respect, knowing that execution speed and quality improve when we act as one team.",
+      "Receive tailored recommendations and reminders based on patient history, preferences, and health trends.",
   },
   {
-    title: "#OwnIt",
-    image: "https://exotel.com/wp-content/uploads/2025/07/OwnIt-1.png",
+    title: "Seamless Appointment Scheduling",
+    image: "https://img.icons8.com/color/96/calendar--v1.png", // working calendar icon
     description:
-      "We don’t wait for instructions we take initiative, follow through, and own outcomes end-to-end. At Exotel, ownership isn’t defined by role or hierarchy it’s about stepping up, delivering results, and holding ourselves accountable, especially when things don’t go as planned.",
+      "Schedule consultations with doctors effortlessly through the chatbot, reducing wait times and improving workflow efficiency.",
   },
   {
-    title: "#PursuitOfExcellence",
-    image:
-      "https://exotel.com/wp-content/uploads/2025/07/PursuitOfExcellence.png",
+    title: "Medical Records Management",
+    image: "https://img.icons8.com/color/96/folder-invoices.png", // working folder icon
     description:
-      "We don’t settle. We push boundaries, challenge the status quo, and constantly look for ways to improve our product, our processes, and ourselves. This hunger to do better not for perfection, but for impact is what keeps us ahead in a competitive world.",
+      "Securely store and retrieve patient medical records, making health data management easier and safer.",
   },
   {
-    title: "#BeTheChange",
-    image: "https://exotel.com/wp-content/uploads/2025/07/BeTheChange.png",
+    title: "Enhanced Patient Engagement",
+    image: "https://img.icons8.com/color/96/user-group-man-man.png", // new working group icon
     description:
-      "We embrace change as a constant and often, as a choice as the world around us is changing. At Exotel, we question what’s not working, experiment without fear, and speak up when it matters. Whether it's changing a process or shifting mindsets, we believe in creating the change we want to see.",
+      "Boost patient satisfaction and engagement with personalized, empathetic, and accurate responses from the AI chatbot.",
   },
 ];
 
 const AboutValuesSection = () => {
   return (
-    <section className="py-16 px-4 sm:px-6 bg-gradient-to-br from-gray-50 to-gray-100">
+    <section className="py-20 px-6 bg-gradient-to-br from-gray-50 to-gray-100">
       <div className="max-w-6xl mx-auto text-center">
-        <h2 className="text-3xl md:text-4xl font-extrabold text-gray-800 mb-4">
-          Exotel Values Built with{" "}
-          <span className="text-gradient bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
-            people at its core
+        <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-6">
+          Why{" "}
+          <span className="bg-gradient-to-r from-purple-600 to-indigo-600 text-transparent bg-clip-text">
+            AI Healthcare Chatbot
           </span>
         </h2>
+        <p className="text-gray-600 max-w-2xl mx-auto text-lg">
+          Discover the core features and benefits of our AI-powered Healthcare
+          Chatbot that revolutionizes patient care and healthcare operations.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12 max-w-7xl mx-auto">
-        {values.map((val, index) => (
+      {/* Cards */}
+      <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16 max-w-7xl mx-auto">
+        {features.map((feature, index) => (
           <div
             key={index}
-            className="bg-white rounded-xl shadow-md hover:shadow-xl hover:scale-105 p-6 transition-all duration-300 ease-in-out border border-gray-100 flex flex-col justify-start text-left h-full cursor-pointer"
+            className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 flex flex-col h-full
+                       transition-transform duration-500 ease-in-out transform hover:scale-105 hover:shadow-2xl hover:-translate-y-2 cursor-pointer"
           >
-            <img src={val.image} alt={val.title} className="w-14 h-14 mb-4" />
-            <h3 className="text-xl font-bold text-gray-900 mb-2">
-              {val.title}
-            </h3>
-            <p className="text-sm text-gray-700 leading-relaxed">
-              {val.description}
+            <div className="flex items-center mb-6">
+              <img
+                src={feature.image}
+                alt={feature.title}
+                className="w-16 h-16 mr-4 transition-transform duration-500 ease-in-out hover:rotate-12"
+              />
+              <h3 className="text-xl font-bold text-gray-900">
+                {feature.title}
+              </h3>
+            </div>
+            <p className="text-gray-700 text-sm leading-relaxed flex-1">
+              {feature.description}
             </p>
           </div>
         ))}

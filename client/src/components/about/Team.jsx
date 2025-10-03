@@ -1,88 +1,106 @@
 import React from "react";
 
+import ShubhamImg from "../../assets/Shubham.jpg";
+import ShriramImg from "../../assets/Shriram.jpg";
+import ShrikantImg from "../../assets/Shrikant.jpg";
+
 const teamMembers = [
   {
-    name: "Shubham Shelke (Shubham)",
+    name: "Shubham Shelke",
     title: "Co-Founder & CEO",
-    image:
-      "https://chatgpt.com/backend-api/estuary/content?id=file-5TgDVC8WfsqZuCgmrXwVTA&ts=487397&p=fs&cid=1&sig=800eebf5b589354a496684f618adb2b178cab7492c3555b26a361225b9d70bcf",
+    image: ShubhamImg,
     linkedin: "https://www.linkedin.com/in/shubhamshelke7/",
-    bio: `Shubham is a technology entrepreneur, and the co-founder of AI HEALTHCARE, the leading Connected Conversation Platform...`,
+    bio: "Shubham is a technology entrepreneur with a passion for AI-driven solutions and innovative software development.",
   },
   {
-    name: "Shriram Natve (Shriram)",
+    name: "Shriram Natve",
     title: "Co-Founder & COO",
-    image:
-      "https://exotel.com/wp-content/uploads/2024/02/Ishwar_exotel-scaled.jpg",
-    linkedin: "https://www.linkedin.com/in/ishwar-sridharan-b936318/",
-    bio: `Shriram Natve is a technology innovator who co-founded AI HEALTHCARE with Shubham Shelke...`,
+    image: ShriramImg,
+    linkedin: "https://www.linkedin.com/in/shriram-natve/",
+    bio: "Shriram is a technology innovator focused on operational excellence and building scalable AI platforms.",
   },
   {
-    name: "Shrikant Barapatre (Shrikant)",
+    name: "Shrikant Barapatre",
     title: "Co-Founder & CGO",
-    image: "https://exotel.com/wp-content/uploads/2023/04/Sachin.png",
-    linkedin: "https://www.linkedin.com/in/bhatiasachin",
-    bio: `Shrikant Barapatre is a co-founder and growth strategist with a passion for creating game-changing products...`,
+    image: ShrikantImg,
+    linkedin: "https://www.linkedin.com/in/shrikant-barapatre/",
+    bio: "Shrikant is a growth strategist with expertise in marketing, product growth, and business development.",
   },
 ];
 
-const TeamSection = () => {
+const Team = () => {
   return (
-    <section className="py-16 bg-gray-50">
-      <div className="max-w-5xl mx-auto text-center px-6">
-        <h2 className="text-3xl font-bold text-gray-800">Meet the Team</h2>
-        <p className="mt-4 text-gray-600">
-          Meet the leaders behind our project, who bring experience and passion
-          to create cutting-edge solutions.
-        </p>
+    <section className="w-full bg-white px-6 md:px-20 py-16">
+      <div className="text-center mb-12">
+        <h2 className="text-3xl font-bold">Meet Our Team</h2>
+        <p className="text-gray-600 mt-2">The people behind our success</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 max-w-6xl mx-auto mt-12 px-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {teamMembers.map((member, index) => (
           <div
             key={index}
-            className="[perspective:1000px] cursor-pointer group"
+            className="team-card bg-white rounded-2xl p-6 flex flex-col items-center text-center shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100"
           >
-            <div className="relative w-full h-96 duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
-              {/* Front */}
-              <div className="absolute w-full h-full [backface-visibility:hidden] bg-white rounded-xl shadow-md overflow-hidden flex flex-col">
-                <div className="h-2/3 w-full">
-                  <img
-                    src={member.image}
-                    alt={member.name}
-                    className="w-full h-full object-cover object-top"
-                  />
-                </div>
-                <div className="p-4 text-center flex-1">
-                  <h3 className="font-bold text-lg">{member.name}</h3>
-                  <p className="text-sm text-gray-600">{member.title}</p>
-                </div>
-              </div>
-
-              {/* Back */}
-              <div className="absolute w-full h-full [backface-visibility:hidden] bg-white rounded-xl shadow-md p-4 transform rotate-y-180 text-sm flex flex-col">
-                <h3 className="font-bold text-lg text-center mb-2">
-                  {member.name}
-                </h3>
-                <p className="text-gray-700 mb-4 line-clamp-6 flex-1">
-                  {member.bio}
-                </p>
-                <div className="text-center">
-                  <a href={member.linkedin} target="_blank" rel="noreferrer">
-                    <img
-                      src="https://exotel.com/wp-content/themes/exotel/img/blogs/linkedin.png"
-                      alt="LinkedIn"
-                      className="w-6 inline-block"
-                    />
-                  </a>
-                </div>
-              </div>
+            {/* Circular Image */}
+            <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-gray-100 shadow-lg mb-6">
+              <img
+                src={member.image}
+                alt={member.name}
+                className="w-full h-full object-cover"
+              />
             </div>
+
+            {/* Member Information */}
+            <h3 className="text-xl font-semibold mb-2 text-gray-800">
+              {member.name}
+            </h3>
+            <p className="text-sm text-blue-600 font-medium mb-3">
+              {member.title}
+            </p>
+            <p className="text-gray-600 mb-4 text-sm leading-relaxed">
+              {member.bio}
+            </p>
+
+            {/* LinkedIn Link */}
+            <a
+              href={member.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200"
+            >
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+              </svg>
+              LinkedIn Profile
+            </a>
           </div>
         ))}
       </div>
+
+      {/* Optional: Additional Styling */}
+      <style>{`
+        .team-card {
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .team-card:hover {
+          transform: translateY(-5px);
+        }
+        
+        /* Ensure images maintain aspect ratio and stay within circular bounds */
+        .team-card img {
+          object-fit: cover;
+          object-position: center;
+          transition: transform 0.3s ease;
+        }
+        
+        .team-card:hover img {
+          transform: scale(1.05);
+        }
+      `}</style>
     </section>
   );
 };
 
-export default TeamSection;
+export default Team;
