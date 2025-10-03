@@ -85,7 +85,10 @@ function App() {
 
             {/* Dashboards */}
             <Route path="/dashboards" element={<DashboardsPage />} />
+<<<<<<< HEAD
            
+=======
+>>>>>>> 6bf16fa49653057370e01b2b56c4057341c104fc
 
             {/* Modals */}
             <Route path="/auth-modal" element={<AuthModal />} />
