@@ -41,11 +41,11 @@ const HeroSection = () => {
               </div>
               <div className="flex items-center gap-3">
                 <CalendarDays className="text-purple-600 w-5 h-5" />
-                <span>Aug 26, 2025</span>
+                <span> Oct 4 , 2025</span>
               </div>
               <div className="flex items-center gap-3">
                 <Clock3 className="text-purple-600 w-5 h-5" />
-                <span>6 mins read</span>
+                <span>2 mins read</span>
               </div>
             </div>
 
@@ -53,9 +53,9 @@ const HeroSection = () => {
             <div className="mt-6 flex gap-4">
               <button
                 onClick={() => setIsLoginOpen(true)}
-                className="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-md transition text-white"
+                className="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-md transition text-white cursor-pointer"
               >
-                Get Started
+                Get Started 
               </button>
 
               {/* Conditionally render modal */}

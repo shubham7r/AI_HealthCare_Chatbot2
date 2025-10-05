@@ -10,9 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@emailjs/browser": "^4.4.1",
     "@emoji-mart/data": "^1.2.1",
     "@fortawesome/fontawesome-free": "^7.0.0",
     "@google/model-viewer": "^4.1.0",
+    "@react-google-maps/api": "^2.20.7",
     "@tailwindcss/vite": "^4.1.11",
     "axios": "^1.11.0",
     "boxicons": "^2.1.4",

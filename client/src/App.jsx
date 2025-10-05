@@ -67,7 +67,6 @@ function App() {
 
             {/* Core pages */}
             <Route path="/" element={<HomePage />} />
-          
             <Route path="/register" element={<Register />} />
             <Route path="/contact" element={<Contact />} />
 
@@ -85,10 +84,6 @@ function App() {
 
             {/* Dashboards */}
             <Route path="/dashboards" element={<DashboardsPage />} />
-<<<<<<< HEAD
-           
-=======
->>>>>>> 6bf16fa49653057370e01b2b56c4057341c104fc
 
             {/* Modals */}
             <Route path="/auth-modal" element={<AuthModal />} />
@@ -99,6 +94,7 @@ function App() {
           </Routes>
         </main>
 
+        
       </div>
     </Router>
   );

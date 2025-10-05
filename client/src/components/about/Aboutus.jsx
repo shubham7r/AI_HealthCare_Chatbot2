@@ -23,10 +23,10 @@ const AboutUs = () => {
           </p>
 
           <div className="flex gap-4">
-            <button className="px-6 py-2 bg-purple-600 text-white font-semibold rounded-full shadow-md transition duration-300 hover:bg-purple-700 hover:scale-105">
+            <button className="px-6 py-2 bg-purple-600 text-white font-semibold rounded-full shadow-md transition duration-300 hover:bg-purple-700 hover:scale-105 cursor-pointer">
               Learn More
             </button>
-            <button className="px-6 py-2 border border-purple-600 text-purple-600 font-semibold rounded-full transition duration-300 hover:bg-purple-100 hover:scale-105">
+            <button className="px-6 py-2 border border-purple-600 text-purple-600 font-semibold rounded-full transition duration-300 hover:bg-purple-100 hover:scale-105 cursor-pointer">
               Contact Us
             </button>
           </div>
@@ -37,7 +37,7 @@ const AboutUs = () => {
           <img
             src="https://exotel.com/wp-content/uploads/2024/01/about-us-image--scaled.jpg"
             alt="About Us"
-            className="rounded-2xl w-full h-auto object-cover shadow-lg transition-all duration-300 hover:scale-105"
+            className="rounded-2xl w-full h-auto object-cover shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer"
           />
         </div>
       </div>

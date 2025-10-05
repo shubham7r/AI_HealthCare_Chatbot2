@@ -39,7 +39,7 @@ Paragraph 3 — Consultation:
 If the condition is severe, persistent, or worsening, advise the patient to consult a qualified doctor or seek urgent medical care. Keep the tone calm and supportive.
 
 Make sure each paragraph is separated by a blank line, 2–4 sentences each, and easy for a patient to read aloud or listen to.
-"""
+"""  
 
 
 MODEL_NAME = "meta-llama/llama-4-scout-17b-16e-instruct"
