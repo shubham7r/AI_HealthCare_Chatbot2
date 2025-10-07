@@ -3,8 +3,17 @@ import React from "react";
 import ShubhamImg from "../../assets/Shubham.jpg";
 import ShriramImg from "../../assets/Shriram.jpg";
 import ShrikantImg from "../../assets/Shrikant.jpg";
+import DrRadhaImg from "../../assets/DrRadha.jpg"; // ✅ fixed path
+// 👈 Add a placeholder image (you can replace this with a real one)
 
 const teamMembers = [
+  {
+    name: "Dr. Radha Shirbhate",
+    title: "AI Researcher",
+    image: DrRadhaImg,
+    linkedin: "https://www.linkedin.com/in/dr-radha-shirbhate-61b15817/",
+    bio: "Dr. Radha Shirbhate is an AI researcher specializing in natural language processing and healthcare technology innovations.",
+  },
   {
     name: "Shubham Shelke",
     title: "Co-Founder & CEO",
@@ -16,14 +25,14 @@ const teamMembers = [
     name: "Shriram Natve",
     title: "Co-Founder & COO",
     image: ShriramImg,
-    linkedin: "https://www.linkedin.com/in/shriram-natve/",
+    linkedin: "https://www.linkedin.com/in/shriramnatve/",
     bio: "Shriram is a technology innovator focused on operational excellence and building scalable AI platforms.",
   },
   {
     name: "Shrikant Barapatre",
     title: "Co-Founder & CGO",
     image: ShrikantImg,
-    linkedin: "https://www.linkedin.com/in/shrikant-barapatre/",
+    linkedin: "https://www.linkedin.com/in/shrikantbarapatre/",
     bio: "Shrikant is a growth strategist with expertise in marketing, product growth, and business development.",
   },
 ];
@@ -36,7 +45,7 @@ const Team = () => {
         <p className="text-gray-600 mt-2">The people behind our success</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         {teamMembers.map((member, index) => (
           <div
             key={index}
@@ -88,7 +97,6 @@ const Team = () => {
           transform: translateY(-5px);
         }
         
-        /* Ensure images maintain aspect ratio and stay within circular bounds */
         .team-card img {
           object-fit: cover;
           object-position: center;
