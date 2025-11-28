@@ -3,34 +3,34 @@ import React from "react";
 import ShubhamImg from "../../assets/Shubham.jpg";
 import ShriramImg from "../../assets/Shriram.jpg";
 import ShrikantImg from "../../assets/Shrikant.jpg";
-import DrRadhaImg from "../../assets/DrRadha.jpg"; // ✅ fixed path
+import RadhaImg from "../../assets/Radhamam.jpg"; // ✅ fixed path
 // 👈 Add a placeholder image (you can replace this with a real one)
 
 const teamMembers = [
   {
     name: "Dr. Radha Shirbhate",
-    title: "AI Researcher",
-    image: DrRadhaImg,
+    
+    image: RadhaImg,
     linkedin: "https://www.linkedin.com/in/dr-radha-shirbhate-61b15817/",
     bio: "Dr. Radha Shirbhate is an AI researcher specializing in natural language processing and healthcare technology innovations.",
   },
   {
     name: "Shubham Shelke",
-    title: "Co-Founder & CEO",
+    
     image: ShubhamImg,
     linkedin: "https://www.linkedin.com/in/shubhamshelke7/",
     bio: "Shubham is a technology entrepreneur with a passion for AI-driven solutions and innovative software development.",
   },
   {
     name: "Shriram Natve",
-    title: "Co-Founder & COO",
+    
     image: ShriramImg,
     linkedin: "https://www.linkedin.com/in/shriramnatve/",
     bio: "Shriram is a technology innovator focused on operational excellence and building scalable AI platforms.",
   },
   {
     name: "Shrikant Barapatre",
-    title: "Co-Founder & CGO",
+    
     image: ShrikantImg,
     linkedin: "https://www.linkedin.com/in/shrikantbarapatre/",
     bio: "Shrikant is a growth strategist with expertise in marketing, product growth, and business development.",
