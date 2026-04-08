@@ -13,34 +13,43 @@ from voice_of_the_doctor import text_to_speech
 # Setup
 # ---------------------------------------------------
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+
 load_dotenv()
+
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+ELEVEN_API_KEY = os.getenv("ELEVEN_API_KEY")
+
+if not GROQ_API_KEY:
+    raise ValueError("❌ GROQ_API_KEY is missing in .env file")
 
 UPLOAD_DIR = "uploads"
 STATIC_DIR = "static"
+
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 os.makedirs(STATIC_DIR, exist_ok=True)
 
 app = Flask(__name__)
 CORS(app)
 
+# ---------------------------------------------------
+# Prompt
+# ---------------------------------------------------
 SYSTEM_PROMPT = """
 You are a professional doctor speaking directly to the patient.
 
 When an image or description is provided, always reply in exactly three short paragraphs:
 
 Paragraph 1 — Diagnosis:
-Clearly explain what condition or disease the patient may have and why, based on the provided information.
+Clearly explain what condition or disease the patient may have and why.
 
 Paragraph 2 — Treatment & Advice:
-Offer remedies, skincare or lifestyle tips, and if appropriate, mention common medications with typical dosage ranges. Write as continuous speech, not lists.
+Offer remedies, lifestyle tips, and common medications.
 
 Paragraph 3 — Consultation:
-If the condition is severe, persistent, or worsening, advise the patient to consult a qualified doctor or seek urgent medical care. Keep the tone calm and supportive.
+Advise when to consult a doctor.
 
-Make sure each paragraph is separated by a blank line, 2–4 sentences each, and easy for a patient to read aloud or listen to.
-"""  
-
+Keep it simple and patient-friendly.
+"""
 
 MODEL_NAME = "meta-llama/llama-4-scout-17b-16e-instruct"
 
@@ -49,52 +58,44 @@ MODEL_NAME = "meta-llama/llama-4-scout-17b-16e-instruct"
 # ---------------------------------------------------
 @app.route("/api/diagnose", methods=["POST"])
 def diagnose():
-    """
-    Diagnose route:
-    - Accepts JSON or multipart/form-data with:
-        - query (optional symptom text)
-        - image_base64 (optional)
-        - audio file (optional)
-    """
     try:
         query = None
         image_base64 = None
         speech_text = ""
 
-        # Handle JSON
+        # ---------------- JSON INPUT ----------------
         if request.is_json:
             data = request.get_json()
             query = data.get("query")
             image_base64 = data.get("image_base64")
 
-        # Handle multipart/form-data
+        # ---------------- FORM INPUT ----------------
         else:
             query = request.form.get("query")
             image_base64 = request.form.get("image_base64")
+
             audio_file = request.files.get("file")
             if audio_file:
-                ts = int(time.time())
-                audio_filename = f"patient_{ts}.mp3"
-                audio_path = os.path.join(UPLOAD_DIR, audio_filename)
+                filename = f"patient_{int(time.time())}.mp3"
+                audio_path = os.path.join(UPLOAD_DIR, filename)
                 audio_file.save(audio_path)
-                logging.info(f"Saved audio file: {audio_filename}")
+
                 try:
                     speech_text = transcribe_with_groq(
                         stt_model="whisper-large-v3",
-                        audio_filepath=audio_path,
-                        GROQ_API_KEY=GROQ_API_KEY
+                        audio_filepath=audio_path
                     )
                     if not query:
                         query = speech_text
                 except Exception as e:
-                    return jsonify({"error": f"Transcription failed: {e}"}), 500
+                    return jsonify({"error": f"Transcription failed: {str(e)}"}), 500
 
         if not query and not image_base64:
-            return jsonify({"error": "No input provided (text, audio, or image)"}), 400
+            return jsonify({"error": "No input provided"}), 400
 
         prompt = SYSTEM_PROMPT + "\n\n" + (query or "")
 
-        # Analyze (text + optional image)
+        # ---------------- AI ANALYSIS ----------------
         try:
             doctor_response = analyze_text_or_image(
                 query=prompt,
@@ -102,17 +103,20 @@ def diagnose():
                 encoded_image=image_base64
             )
         except Exception as e:
-            doctor_response = f"Failed to analyze: {e}"
+            return jsonify({"error": f"AI analysis failed: {str(e)}"}), 500
 
-        # Create TTS and serve it statically
-        tts_filename = f"doctor_{int(time.time())}.mp3"
-        tts_path = os.path.join(STATIC_DIR, tts_filename)
+        # ---------------- TEXT TO SPEECH ----------------
+        audio_url = None
         try:
-            text_to_speech(input_text=doctor_response, output_filepath=tts_path)
+            tts_filename = f"doctor_{int(time.time())}.mp3"
+            tts_path = os.path.join(STATIC_DIR, tts_filename)
+
+            text_to_speech(doctor_response, tts_path)
+
             base_url = request.host_url.rstrip("/")
             audio_url = f"{base_url}/static/{tts_filename}"
-        except Exception:
-            audio_url = None
+        except Exception as e:
+            logging.warning(f"TTS failed: {e}")
 
         return jsonify({
             "speechText": speech_text,
@@ -121,47 +125,42 @@ def diagnose():
         })
 
     except Exception as e:
-        logging.error(f"Error in /api/diagnose: {e}")
+        logging.error(f"/api/diagnose error: {e}")
         return jsonify({"error": str(e)}), 500
 
 
 @app.route("/api/transcribe", methods=["POST"])
 def transcribe_audio():
-    """
-    Transcribe audio files sent as multipart/form-data.
-    """
-    if "file" not in request.files:
-        return jsonify({"error": "No audio file provided"}), 400
-
-    audio_file = request.files["file"]
-    logging.info(f"Received audio file: {audio_file.filename}")
-
     try:
-        # Save temporarily
-        ts = int(time.time())
-        audio_filename = f"patient_{ts}.mp3"
-        audio_path = os.path.join(UPLOAD_DIR, audio_filename)
+        if "file" not in request.files:
+            return jsonify({"error": "No audio file provided"}), 400
+
+        audio_file = request.files["file"]
+
+        filename = f"patient_{int(time.time())}.mp3"
+        audio_path = os.path.join(UPLOAD_DIR, filename)
         audio_file.save(audio_path)
 
         text = transcribe_with_groq(
             stt_model="whisper-large-v3",
-            audio_filepath=audio_path,
-            GROQ_API_KEY=GROQ_API_KEY
+            audio_filepath=audio_path
         )
+
         return jsonify({"text": text})
+
     except Exception as e:
-        logging.error(f"Error transcribing audio: {e}")
+        logging.error(f"Transcription error: {e}")
         return jsonify({"error": str(e)}), 500
 
 
-# Serve static TTS files
 @app.route("/static/<path:filename>")
 def serve_static(filename):
     return send_from_directory(STATIC_DIR, filename)
 
 
 # ---------------------------------------------------
-# Run server
+# Run
 # ---------------------------------------------------
 if __name__ == "__main__":
+    print("✅ Server running on http://localhost:8080")
     app.run(debug=True, port=8080)
