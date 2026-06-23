@@ -393,7 +393,7 @@ const AboutUs = () => {
                   <Zap size={18} color="#fff" />
                 </div>
                 <div>
-                  <div className="au-img-badge-title">AI-Powered Care</div>
+                  <div className="au-img-badge-title">AI-Powered HealthCare</div>
                   <div className="au-img-badge-sub">
                     Real-time health guidance
                   </div>
